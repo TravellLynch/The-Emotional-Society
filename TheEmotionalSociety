@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Emotional Society — Issue #1 (Webcomic)</title>
+  <meta name="description" content="The Emotional Society — a 22-page digital comic with a randomized background soundtrack.">
+  <style>
+    :root{
+      --bg:#0b0b14; --fg:#f7f7fb; --glass:rgba(255,255,255,.08); --ink:#ffffff22;
+      --shadow:0 10px 30px rgba(0,0,0,.35); --accent:#ff5cc8; --accent2:#7afcff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    a{color:var(--accent)}
+    .starfield{position:fixed;inset:0;pointer-events:none;z-index:-1;
+      background:
+       radial-gradient(2px 2px at 20% 30%, #fff8, #0000 60%),
+       radial-gradient(1.5px 1.5px at 80% 20%, #fff8, #0000 60%),
+       radial-gradient(1.5px 1.5px at 60% 70%, #fff8, #0000 60%),
+       radial-gradient(2px 2px at 30% 80%, #fff8, #0000 60%),
+       linear-gradient(180deg, #0b0b14 0%, #111123 100%)}
+    .gate,.reader{display:none}
+    .gate.active,.reader.active{display:flex}
+    .gate{min-height:100dvh;align-items:center;justify-content:center;gap:22px;flex-direction:column;padding:24px;text-align:center}
+    .logo{font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(20px,3.5vw,34px)}
+    .cover{width:min(88vw,900px);aspect-ratio:1325/2050;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--ink);background:#000}
+    .cover img{width:100%;height:100%;object-fit:cover;display:block}
+    .cta{display:inline-flex;align-items:center;gap:12px;padding:14px 18px;border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));color:#000;font-weight:800;border:none;cursor:pointer;box-shadow:var(--shadow);text-transform:uppercase;letter-spacing:.06em}
+    .cta.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff4a}
+    .reader{min-height:100dvh;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:70px 12px 24px}
+    .controls{position:fixed;top:10px;left:50%;transform:translateX(-50%);
+      display:flex;gap:8px;padding:8px 10px;background:var(--glass);backdrop-filter:blur(8px);
+      border-radius:999px;align-items:center;border:1px solid var(--ink);box-shadow:var(--shadow);flex-wrap:wrap}
+    .pill{padding:6px 10px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff22}
+    .controls button{background:#ffffff14;border:1px solid #ffffff33;color:var(--fg);padding:8px 12px;border-radius:999px;cursor:pointer}
+    .page{width:min(92vw,1000px);aspect-ratio:1325/2050;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--ink);box-shadow:var(--shadow);position:relative}
+    .page img{width:100%;height:100%;object-fit:contain;background:#000}
+    .nav{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:6px}
+    .nav button{background:#ffffff14;border:1px solid #ffffff33;color:var(--fg);padding:10px 14px;border-radius:10px;cursor:pointer;min-width:90px}
+    .pager{opacity:.8}
+    .audio-ui{display:flex;gap:8px;align-items:center}
+    .audio-ui .now{font-size:12px;opacity:.85;max-width:40ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .marquee{position:fixed;top:0;left:0;right:0;height:26px;background:#000;display:none;color:#0ff;font-weight:700;overflow:hidden;border-bottom:1px dashed #0ff8;letter-spacing:.05em}
+    .marquee.active{display:block}
+    .marquee-inner{display:inline-block;white-space:nowrap;padding-left:100%;animation:scroll 18s linear infinite}
+    @keyframes scroll{to{transform:translateX(-100%)}}
+  </style>
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+  <div id="marquee" class="marquee"><div class="marquee-inner">★ The Emotional Society — Issue #1 ★ Randomized soundtrack playing in the background ★</div></div>
+
+  <!-- Cover Gate -->
+  <section id="gate" class="gate active">
+    <div class="logo">The Emotional Society — Issue #1</div>
+    <div class="cover"><img id="coverImg" src="pages/page-01.svg" alt="Comic Cover"></div>
+    <div>Click enter to start the randomized soundtrack and open the comic reader. (Autoplay requires a click.)</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button id="enterBtn" class="cta">Enter & Play</button>
+      <button id="muteBtn" class="cta secondary">Enter (No Music)</button>
+    </div>
+  </section>
+
+  <!-- Reader -->
+  <section id="reader" class="reader">
+    <div class="controls">
+      <span class="pill" id="titlePill">The Emotional Society — Issue #1</span>
+      <div class="audio-ui">
+        <button id="playPauseBtn" title="Play/Pause">⏯</button>
+        <button id="nextBtnAudio" title="Next Track">⏭</button>
+        <span class="now" id="nowPlaying">…</span>
+      </div>
+      <button id="fsBtn" title="Fullscreen">Fullscreen</button>
+      <button id="msBtn" title="Toggle Myspace Mode">Myspace Mode</button>
+      <button id="printBtn" title="Print / Save PDF">Print</button>
+    </div>
+
+    <div class="page" id="pageBox">
+      <img id="pageImg" src="" alt="Comic Page">
+    </div>
+
+    <div class="nav">
+      <button id="prevBtn">← Prev</button>
+      <div class="pager"><span id="pageNum">1</span>/<span id="pageTotal">22</span></div>
+      <button id="nextBtn">Next →</button>
+    </div>
+  </section>
+
+  <!-- Audio -->
+  <audio id="bgm" preload="auto"></audio>
+
+  <script>
+    // ====== CONFIG ======
+    const PAGES = Array.from({length:22}, (_,i)=>`pages/page-${String(i+1).padStart(2,'0')}.svg`);
+    // List every file that lives in /music
+    const PLAYLIST = [
+      "ShowMeHowURoll.m4a",
+      "Outmymind.m4a",
+      "InLoveCrazy.wav",
+      "SheCrazy.m4a",
+      "makethatmoney.m4a",
+      "WhateverUNeedOutroDJYOUNG.wav",
+      "getthatmoney (2).wav",
+      "GraveDancer.m4a",
+      "DontYourWorry.wav",
+      "Promisesoff.wav"
+    ];
+    // =====================
+
+    const gate = document.getElementById('gate');
+    const reader = document.getElementById('reader');
+    const enterBtn = document.getElementById('enterBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const pageImg = document.getElementById('pageImg');
+    const pageNum = document.getElementById('pageNum');
+    const pageTotal = document.getElementById('pageTotal'); pageTotal.textContent = PAGES.length;
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const fsBtn = document.getElementById('fsBtn');
+    const msBtn = document.getElementById('msBtn');
+    const printBtn = document.getElementById('printBtn');
+    const marquee = document.getElementById('marquee');
+
+    const bgm = document.getElementById('bgm');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const nextBtnAudio = document.getElementById('nextBtnAudio');
+    const nowPlaying = document.getElementById('nowPlaying');
+
+    document.getElementById('coverImg').src = PAGES[0];
+
+    let i = 0;
+    let order = [];
+    let currentTrack = "";
+
+    function shuffle(a){ for(let j=a.length-1;j>0;j--){ const k=Math.floor(Math.random()*(j+1)); [a[j],a[k]]=[a[k],a[j]]; } return a; }
+    function pickNextTrack(){
+      if (order.length===0) order = shuffle([...PLAYLIST]);
+      const t = order.shift();
+      if (!t) return;
+      currentTrack = t;
+      bgm.src = "music/" + t;
+      nowPlaying.textContent = "Now playing: " + t;
+      const p = bgm.play(); if(p) p.catch(()=>{});
+    }
+
+    bgm.addEventListener('ended', pickNextTrack);
+
+    function showPage(index){
+      i = Math.max(0, Math.min(PAGES.length-1, index));
+      pageImg.src = PAGES[i];
+      pageNum.textContent = i+1;
+      // Preload neighbors
+      [i-1, i+1].forEach(idx=>{
+        if(idx>=0 && idx<PAGES.length){
+          const link = document.createElement('link');
+          link.rel = 'preload'; link.as = 'image'; link.href = PAGES[idx];
+          document.head.appendChild(link);
+        }
+      });
+    }
+
+    function enter(withMusic=true){
+      gate.classList.remove('active');
+      reader.classList.add('active');
+      marquee.classList.add('active');
+      showPage(0);
+      if (withMusic && PLAYLIST.length) pickNextTrack();
+    }
+
+    // UI events
+    enterBtn.addEventListener('click', ()=>enter(true));
+    muteBtn.addEventListener('click', ()=>enter(false));
+
+    prevBtn.addEventListener('click', ()=>showPage(i-1));
+    nextBtn.addEventListener('click', ()=>showPage(i+1));
+
+    window.addEventListener('keydown', (e)=>{
+      if(e.key==='ArrowRight') showPage(i+1);
+      if(e.key==='ArrowLeft') showPage(i-1);
+    });
+
+    fsBtn.addEventListener('click', ()=>{
+      const el = document.documentElement;
+      if(!document.fullscreenElement){
+        (el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen).call(el);
+      }else{
+        (document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen).call(document);
+      }
+    });
+
+    let msOn = false;
+    msBtn.addEventListener('click', ()=>{
+      msOn = !msOn;
+      document.querySelector('.starfield').style.filter = msOn ? 'saturate(1.8) hue-rotate(12deg) brightness(1.2)' : 'saturate(1.2)';
+      marquee.classList.toggle('active', msOn);
+    });
+
+    printBtn.addEventListener('click', ()=>window.print());
+
+    // Audio controls
+    playPauseBtn.addEventListener('click', ()=>{
+      if(bgm.paused){ const p = bgm.play(); if(p) p.catch(()=>{}); }
+      else { bgm.pause(); }
+    });
+    nextBtnAudio.addEventListener('click', pickNextTrack);
+  </script>
+</body>
+</html>
